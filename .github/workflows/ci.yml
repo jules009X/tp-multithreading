@@ -1,0 +1,26 @@
+name: Vérifications du TP
+
+on: [push]
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.10", "3.11", "3.12", "3.13", "3.14", "3.15"]
+
+    steps:
+      - name: Récupérer le projet
+        uses: actions/checkout@v7
+
+      - name: Préparer uv et Python
+        uses: astral-sh/setup-uv@v9
+        with:
+          python-version: ${{ matrix.python }}
+
+      - name: Vérifier les fichiers
+        run: uv run pre-commit run -a
+
+      - name: Tester la résolution du système
+        run: uv run python -m unittest
